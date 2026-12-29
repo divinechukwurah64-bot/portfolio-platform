@@ -28,3 +28,21 @@ jobs:
       - name: Run backend tests
         run: npm test --if-present
         working-directory: backend
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy to server over SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          script: |
+            cd ~/portfolio-platform
+            git pull origin main
+            docker compose down
+            docker compose up -d --build
